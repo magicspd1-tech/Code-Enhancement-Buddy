@@ -14,3 +14,23 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Authenticated endpoint. Accepts a list of prior chat messages and streams
+back the assistant's reply as Server-Sent Events.
+
+ * @summary Stream a chat response from the AI car assistant
+ */
+export const sendChatMessageBodyMessagesMax = 30;
+
+export const SendChatMessageBody = zod.object({
+  messages: zod
+    .array(
+      zod.object({
+        role: zod.enum(["user", "assistant"]),
+        content: zod.string(),
+      }),
+    )
+    .min(1)
+    .max(sendChatMessageBodyMessagesMax),
+});

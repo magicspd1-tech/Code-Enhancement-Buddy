@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "07W-CnMC-Qs9TOONaAWDK"
+uri = "file://artifacts/speed-demons/public/hero-bg.png"
+type = "image"
+title = "Dark carbon fiber with neon streaks"

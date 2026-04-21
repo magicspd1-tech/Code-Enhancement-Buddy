@@ -8,3 +8,28 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type ChatMessageRole =
+  (typeof ChatMessageRole)[keyof typeof ChatMessageRole];
+
+export const ChatMessageRole = {
+  user: "user",
+  assistant: "assistant",
+} as const;
+
+export interface ChatMessage {
+  role: ChatMessageRole;
+  content: string;
+}
+
+export interface ChatRequest {
+  /**
+   * @minItems 1
+   * @maxItems 30
+   */
+  messages: ChatMessage[];
+}
+
+export interface ChatError {
+  error: string;
+}
