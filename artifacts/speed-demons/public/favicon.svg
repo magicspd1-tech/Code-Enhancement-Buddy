@@ -1,3 +1,39 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="fv-lime" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e1ff3b" />
+      <stop offset="100%" stop-color="#9bff00" />
+    </linearGradient>
+    <linearGradient id="fv-flame" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#ff4a00" />
+      <stop offset="100%" stop-color="#ffd13a" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="44" fill="#0a0b0f" />
+  <!-- Flame aura -->
+  <path d="M100 30
+           C 70 50, 58 84, 70 108
+           C 50 102, 50 138, 70 152
+           C 86 168, 100 172, 100 178
+           C 100 172, 114 168, 130 152
+           C 150 138, 150 102, 130 108
+           C 142 84, 130 50, 100 30 Z"
+        fill="url(#fv-flame)" opacity="0.7" />
+  <!-- Demon head silhouette with horns -->
+  <path d="M100 52
+           C 84 54, 74 44, 64 36
+           C 66 56, 72 70, 82 76
+           C 72 82, 64 96, 64 114
+           C 64 138, 82 156, 100 164
+           C 118 156, 136 138, 136 114
+           C 136 96, 128 82, 118 76
+           C 128 70, 134 56, 136 36
+           C 126 44, 116 54, 100 52 Z"
+        fill="#0a0b0f" stroke="url(#fv-lime)" stroke-width="4" stroke-linejoin="round" />
+  <!-- Eyes -->
+  <circle cx="86" cy="104" r="6" fill="url(#fv-lime)" />
+  <circle cx="114" cy="104" r="6" fill="url(#fv-lime)" />
+  <!-- Fanged grin -->
+  <path d="M80 128 Q 100 148 120 128 L 114 128 L 110 138 L 106 128 L 100 138 L 94 128 L 90 138 L 86 128 Z"
+        fill="url(#fv-lime)" />
 </svg>
