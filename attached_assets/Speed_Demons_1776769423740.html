@@ -1,0 +1,899 @@
+Ah right — since you pasted code directly, you need the fixed code back in chat to copy into your local Speed Demons.html. Here it is in full:
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Speed Demons: The Full Throttle Edition</title>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+/* ===== THEME VARIABLES ===== */
+body {
+    --bg-color: #0a0a0a;
+    --card-bg: #111;
+    --primary: #ff2d2d;
+    --secondary: #39ff14;
+    --text-color: #ffffff;
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    text-align: center;
+    transition: background 0.4s, color 0.4s;
+}
+body.neon      { --bg-color: #000015; --card-bg: #000033; --primary: #00ffff; --secondary: #ff00ff; --text-color: #ffffff; }
+body.cyberpunk { --bg-color: #120018; --card-bg: #2a0033; --primary: #ff0055; --secondary: #00ffcc; --text-color: #ffffff; }
+
+/* ===== TOP MENU ===== */
+#menu {
+    position: fixed; top: 0; width: 100%; box-sizing: border-box;
+    background: #000;
+    padding: 12px 15px;
+    border-bottom: 2px solid var(--primary);
+    z-index: 1000;
+    backdrop-filter: blur(6px);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px;
+}
+#menu button, #menu select {
+    padding: 10px 16px; background: #000;
+    color: var(--primary); border: 2px solid var(--primary);
+    cursor: pointer; transition: all 0.2s ease;
+    font-weight: bold; font-size: 14px; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 8px;
+}
+#menu button:hover, #menu select:hover {
+    background: var(--primary); color: #000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+#menu select { padding-right: 30px; }
+
+#customPickers {
+    display: none;
+    align-items: center; gap: 10px;
+    padding: 6px 10px;
+    border: 1px dashed var(--primary);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+    margin-left: 4px;
+}
+#customPickers.show { display: inline-flex; }
+#customPickers label {
+    font-size: 11px; color: var(--text-color);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+#customPickers input[type="color"] {
+    width: 34px; height: 34px; border: 2px solid var(--primary);
+    background: transparent; cursor: pointer; border-radius: 50%;
+    padding: 0;
+}
+
+#content { margin-top: 110px; padding: 20px; min-height: 80vh; padding-bottom: 100px; }
+
+/* ===== LOGIN MODAL ===== */
+#loginModal {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, #1a0000 0%, #000 70%);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5000;
+}
+#loginPanel {
+    width: min(420px, 90vw);
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+    padding: 32px 28px;
+    border-radius: 14px;
+    box-shadow: 0 0 40px color-mix(in srgb, var(--primary) 40%, transparent),
+                0 0 80px color-mix(in srgb, var(--primary) 20%, transparent);
+    animation: panelIn 0.5s ease;
+}
+@keyframes panelIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#loginPanel .logo {
+    font-size: 48px; color: var(--primary);
+    text-shadow: 0 0 20px var(--primary);
+    margin-bottom: 8px;
+}
+#loginPanel h1 { margin: 0 0 4px; color: var(--secondary); letter-spacing: 1px; }
+#loginPanel p { color: #bbb; margin-bottom: 18px; font-size: 14px; }
+#loginPanel input {
+    width: 100%; box-sizing: border-box;
+    margin: 6px 0 10px; padding: 13px;
+    border: 2px solid #2d2d2d; border-radius: 8px;
+    background: #0c0c0c; color: #fff;
+    font-size: 16px; text-align: center;
+    letter-spacing: 2px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+#loginPanel input:focus {
+    outline: none; border-color: var(--secondary);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--secondary) 50%, transparent);
+}
+#loginPanel button {
+    width: 100%; padding: 13px; font-weight: bold;
+    border: 2px solid var(--secondary); background: var(--secondary);
+    color: #000; border-radius: 8px; cursor: pointer;
+    font-size: 15px; letter-spacing: 1px;
+    transition: transform 0.15s, box-shadow 0.2s;
+}
+#loginPanel button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--secondary) 60%, transparent);
+}
+#loginError { min-height: 20px; margin-top: 10px; color: #ff5e5e; font-size: 14px; }
+
+/* ===== CARDS ===== */
+.select-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.selectable-card {
+    width: 140px; padding: 10px;
+    border: 1px solid #444; background: #1a1a1a;
+    cursor: pointer; font-size: 11px; transition: 0.2s;
+    border-radius: 6px;
+}
+.selectable-card img { width: 100%; height: 70px; object-fit: cover; border-radius: 4px; }
+.selectable-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+.selectable-card.selected { border: 2px solid var(--secondary); box-shadow: 0 0 15px var(--secondary); }
+
+.card {
+    border: 2px solid var(--primary); margin: 10px; padding: 20px;
+    width: 320px; background: var(--card-bg);
+    display: inline-block; vertical-align: top;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    border-radius: 10px;
+}
+.card img { width: 100%; border-radius: 6px; margin-bottom: 10px; }
+.card p { margin: 6px 0; border-bottom: 1px solid #222; padding-bottom: 4px; text-align: left; font-size: 14px; }
+.card p i { width: 18px; text-align: center; margin-right: 6px; color: var(--primary); }
+.stat-winner { color: var(--secondary); font-weight: bold; text-shadow: 0 0 5px var(--secondary); }
+
+.random-mode .card, .compare-mode .card {
+    position: relative; overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow:
+        0 0 18px color-mix(in srgb, var(--primary) 35%, transparent),
+        0 0 36px color-mix(in srgb, var(--secondary) 18%, transparent),
+        0 0 10px rgba(0,0,0,0.5);
+}
+.random-mode .card::before, .compare-mode .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+    box-shadow: inset 0 0 24px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.random-mode .card:hover, .compare-mode .card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 0 24px color-mix(in srgb, var(--primary) 50%, transparent),
+        0 0 48px color-mix(in srgb, var(--secondary) 30%, transparent);
+}
+
+/* ===== BRACKET ===== */
+.bracket-container { display: flex; justify-content: center; align-items: flex-start; gap: 30px; padding: 20px; overflow-x: auto; }
+.bracket-column { display: flex; flex-direction: column; justify-content: space-around; min-width: 170px; }
+.bracket-column h3 { color: var(--secondary); margin: 0 0 10px; font-size: 13px; letter-spacing: 1px; }
+.matchup {
+    background: var(--card-bg); border: 1px solid var(--primary);
+    margin: 5px 0; padding: 10px; cursor: pointer; border-radius: 6px; font-size: 12px;
+    transition: 0.2s;
+}
+.matchup:hover { border-color: #fff; background: #222; transform: translateX(2px); }
+.matchup.completed { border-color: var(--secondary); pointer-events: none; opacity: 0.9; }
+.matchup.tbd { opacity: 0.4; cursor: not-allowed; }
+.matchup span { display: block; padding: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.matchup .won { color: var(--secondary); font-weight: bold; text-shadow: 0 0 5px var(--secondary); }
+
+/* ===== DRAG STRIP ===== */
+#dragStrip {
+    width: 90%; height: 250px; margin: 20px auto;
+    border: 3px solid var(--primary); position: relative;
+    background:
+        repeating-linear-gradient(0deg, transparent, transparent 115px, #222 115px, #222 118px),
+        linear-gradient(180deg, #0c0c0c, #050505);
+    overflow: hidden; border-radius: 6px;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+}
+#finishLine {
+    position: absolute; right: 0; width: 10px; height: 100%;
+    background: repeating-linear-gradient(0deg, #fff, #fff 10px, #000 10px, #000 20px);
+    border-left: 2px solid var(--secondary);
+}
+.car { position: absolute; width: 110px; z-index: 5; transition: left 0.05s linear; }
+#car1 { left: 0; bottom: 35px; }
+#car2 { left: 0; bottom: 135px; }
+
+#lightContainer {
+    margin: 15px 0; padding: 12px; background: #000;
+    display: inline-block; border: 2px solid #333; border-radius: 10px;
+}
+.light { display: inline-block; width: 35px; height: 35px; margin: 6px; border-radius: 50%; background: #1a1a1a; transition: background 0.15s, box-shadow 0.15s; }
+.light.red.active { background: #ff0000; box-shadow: 0 0 25px #ff0000; }
+.light.green.active { background: var(--secondary); box-shadow: 0 0 25px var(--secondary); }
+
+#winner-display {
+    font-size: 28px; color: var(--secondary); height: 40px; margin: 15px;
+    text-shadow: 0 0 15px var(--secondary); font-weight: bold;
+}
+
+.size-btn {
+    padding: 20px 40px; font-size: 20px; margin: 10px; min-width: 120px;
+    cursor: pointer; background: #000; color: var(--primary);
+    border: 2px solid var(--primary); border-radius: 8px;
+    transition: 0.2s;
+}
+.size-btn:hover {
+    background: var(--primary); color: #000; transform: translateY(-2px);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* ===== QUESTIONS (AI) ===== */
+#qaWrapper { max-width: 780px; margin: 0 auto; text-align: left; }
+#qaStatus {
+    background: var(--card-bg); border: 1px solid var(--primary);
+    padding: 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px;
+}
+#qaStatus .bar {
+    width: 100%; height: 6px; background: #222; border-radius: 3px; margin-top: 8px; overflow: hidden;
+}
+#qaStatus .bar > div { height: 100%; background: var(--secondary); width: 0%; transition: width 0.3s; }
+#qaMessages {
+    background: var(--card-bg); border: 1px solid #333; padding: 14px;
+    border-radius: 8px; min-height: 160px; max-height: 420px; overflow-y: auto; margin-bottom: 12px;
+}
+.qaMsg { padding: 10px 12px; margin: 8px 0; border-radius: 8px; line-height: 1.5; font-size: 14px; white-space: pre-wrap; }
+.qaMsg.user { background: color-mix(in srgb, var(--primary) 22%, #000); border-left: 3px solid var(--primary); }
+.qaMsg.bot  { background: color-mix(in srgb, var(--secondary) 14%, #000); border-left: 3px solid var(--secondary); }
+.qaMsg .role { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; margin-bottom: 4px; }
+#qaForm { display: flex; gap: 8px; }
+#qaInput {
+    flex: 1; padding: 12px; border: 2px solid #333; background: #0c0c0c; color: #fff;
+    border-radius: 8px; font-size: 14px;
+}
+#qaInput:focus { outline: none; border-color: var(--secondary); }
+#qaSend {
+    padding: 12px 22px; border: 2px solid var(--secondary); background: var(--secondary);
+    color: #000; border-radius: 8px; cursor: pointer; font-weight: bold;
+}
+#qaSend:disabled { opacity: 0.5; cursor: not-allowed; }
+
+h2 i, h3 i { margin-right: 8px; color: var(--primary); }
+</style>
+</head>
+<body class="dark">
+
+<div id="loginModal">
+    <div id="loginPanel">
+        <div class="logo"><i class="fa-solid fa-gauge-high"></i></div>
+        <h1>SPEED DEMONS</h1>
+        <p>Enter the password to access the garage.</p>
+        <input id="loginPasswordInput" type="password" placeholder="Password" autocomplete="off" autofocus>
+        <button id="loginBtn" type="button">
+            <i class="fa-solid fa-key"></i> &nbsp;Login
+        </button>
+        <div id="loginError"></div>
+    </div>
+</div>
+
+<div id="menu" style="display:none;">
+    <button onclick="showRandom()"><i class="fa-solid fa-dice"></i> Random Car</button>
+    <button onclick="showCompare()"><i class="fa-solid fa-scale-balanced"></i> Compare</button>
+    <button onclick="showQuickRace()"><i class="fa-solid fa-flag-checkered"></i> Quick Race</button>
+    <button onclick="startNewTournamentFlow()" style="border-color:var(--secondary); color:var(--secondary);">
+        <i class="fa-solid fa-trophy"></i> New Tournament
+    </button>
+    <button onclick="showQuestions()"><i class="fa-solid fa-circle-question"></i> Questions</button>
+
+    <select id="themeSelect" onchange="changeTheme(this.value)">
+        <option value="dark">Dark</option>
+        <option value="neon">Neon</option>
+        <option value="cyberpunk">Cyberpunk</option>
+        <option value="custom">Custom</option>
+    </select>
+
+    <div id="customPickers">
+        <label>BG <input type="color" id="colBg" value="#0a0a0a"></label>
+        <label>TXT <input type="color" id="colText" value="#ffffff"></label>
+        <label>ACC <input type="color" id="colAcc" value="#ff2d2d"></label>
+    </div>
+</div>
+
+<div id="content"></div>
+
+<script>
+const LOGIN_PASSWORD = "Sp33dDem0ns";
+const CUSTOM_THEME_KEY = "speedDemonsCustomTheme";
+const SAVED_THEME_KEY = "speedDemonsTheme";
+
+const cars = [
+{ name:"Bugatti Chiron Super Sport", image:"images/chiron.jpg", hp:1600, torque:1600, weight:1995, topSpeed:440, zero100:2.4, zero200:5.8, quarterMile:9.4, drivetrain:"AWD", price:7000000 },
+{ name:"Koenigsegg Jesko Absolut", image:"images/jesko.jpg", hp:1600, torque:1500, weight:1390, topSpeed:483, zero100:2.5, zero200:5.5, quarterMile:9.3, drivetrain:"RWD", price:6500000 },
+{ name:"Hennessey Venom F5", image:"images/f5.jpg", hp:1817, torque:1617, weight:1385, topSpeed:500, zero100:2.6, zero200:4.7, quarterMile:8.9, drivetrain:"RWD", price:4000000 },
+{ name:"Rimac Nevera", image:"images/nevera.jpg", hp:1914, torque:2360, weight:2300, topSpeed:412, zero100:1.9, zero200:4.3, quarterMile:8.6, drivetrain:"AWD", price:3700000 },
+{ name:"McLaren P1", image:"images/p1.jpg", hp:903, torque:900, weight:1490, topSpeed:350, zero100:2.8, zero200:6.8, quarterMile:9.8, drivetrain:"RWD", price:3000000 },
+{ name:"Ferrari LaFerrari", image:"images/laferrari.jpg", hp:950, torque:900, weight:1585, topSpeed:350, zero100:2.6, zero200:6.9, quarterMile:9.7, drivetrain:"RWD", price:7400000 },
+{ name:"Porsche 918 Spyder", image:"images/918.jpg", hp:887, torque:1280, weight:1640, topSpeed:345, zero100:2.6, zero200:7.2, quarterMile:9.8, drivetrain:"AWD", price:4900000 },
+{ name:"Aston Martin Valkyrie", image:"images/valkyrie.jpg", hp:1160, torque:900, weight:1355, topSpeed:402, zero100:2.5, zero200:6.5, quarterMile:9.6, drivetrain:"RWD", price:5700000 },
+{ name:"Pagani Huayra BC", image:"images/huayra.jpg", hp:791, torque:1050, weight:1218, topSpeed:383, zero100:2.8, zero200:7.0, quarterMile:10.0, drivetrain:"RWD", price:5500000 },
+{ name:"SSC Tuatara", image:"images/tuatara.jpg", hp:1750, torque:1735, weight:1247, topSpeed:474, zero100:2.5, zero200:5.0, quarterMile:9.1, drivetrain:"RWD", price:2700000 },
+{ name:"Bugatti Mistral", image:"images/mistral.jpg", hp:1600, torque:1600, weight:1995, topSpeed:420, zero100:2.4, zero200:5.8, quarterMile:9.1, drivetrain:"AWD", price:7300000 },
+{ name:"McLaren W1", image:"images/w1.jpg", hp:1258, torque:1340, weight:1399, topSpeed:350, zero100:2.7, zero200:5.8, quarterMile:9.3, drivetrain:"RWD", price:4000000 },
+{ name:"Lamborghini Sian", image:"images/sian.jpg", hp:819, torque:720, weight:1595, topSpeed:350, zero100:2.8, zero200:8.6, quarterMile:10.1, drivetrain:"AWD", price:3900000 },
+{ name:"Lamborghini SVJ", image:"images/svj.jpg", hp:759, torque:720, weight:1525, topSpeed:352, zero100:2.8, zero200:8.6, quarterMile:10.3, drivetrain:"AWD", price:1400000 },
+{ name:"Ferrari SF90", image:"images/sf90.jpg", hp:986, torque:800, weight:1570, topSpeed:340, zero100:2.5, zero200:6.7, quarterMile:9.6, drivetrain:"AWD", price:130000 },
+{ name:"Porsche GT3 RS", image:"images/gt3rs.jpg", hp:518, torque:465, weight:1450, topSpeed:296, zero100:3.2, zero200:10.6, quarterMile:11.1, drivetrain:"RWD", price:775000 },
+{ name:"Lightning LS 218", image:"images/ls218.jpg", hp:244, torque:298, weight:224, topSpeed:351, zero100:2.0, zero200:6.5, quarterMile:10.1, drivetrain:"Motor Bike", price:60000 },
+{ name:"MCL39 F1", image:"images/mcl39.jpg", hp:1036, torque:860, weight:800, topSpeed:353, zero100:2.5, zero200:5, quarterMile:8.9, drivetrain:"RWD", price:21300000 },
+{ name:"Bugatti Noire", image:"images/noire.jpg", hp:1479, torque:1600, weight:2080, topSpeed:420, zero100:2.4, zero200:6.2, quarterMile:8.5, drivetrain:"AWD", price:27000000 },
+{ name:"Ferrari F50", image:"images/f50.jpg", hp:520, torque:471, weight:1230, topSpeed:325, zero100:3.87, zero200:11.7, quarterMile:12.1, drivetrain:"RWD", price:9200000 },
+{ name:"McLaren Speedtail", image:"images/speedtail.jpg", hp:1036, torque:1150, weight:1430, topSpeed:403, zero100:3, zero200:6.6, quarterMile:9.6, drivetrain:"RWD", price:3200000 },
+{ name:"Bugatti Bolide", image:"images/bolide.jpg", hp:1036, torque:1825, weight:1450, topSpeed:380, zero100:2.17, zero200:4.36, quarterMile:8.5, drivetrain:"AWD", price:10000000 },
+{ name:"Koenigsegg Regera", image:"images/regera.jpg", hp:1500, torque:2000, weight:1590, topSpeed:410, zero100:2.8, zero200:6.6, quarterMile:9.88, drivetrain:"RWD", price:5000000 },
+{ name:"Koenigsegg Utopia", image:"images/utopia.jpg", hp:852, torque:1100, weight:1280, topSpeed:350, zero100:2.7, zero200:6.5, quarterMile:9.2, drivetrain:"RWD", price:6500000 },
+{ name:"Mercedes-AMG One", image:"images/amgone.jpg", hp:1063, torque:1049, weight:1695, topSpeed:352, zero100:2.9, zero200:7, quarterMile:7.97, drivetrain:"AWD", price:5000000 },
+{ name:"Koenigsegg Gemera", image:"images/gemera.jpg", hp:2300, torque:2750, weight:1843, topSpeed:482, zero100:1.9, zero200:4.8, quarterMile:7.9, drivetrain:"AWD", price:5000000 },
+{ name:"Bugatti Tourbillon", image:"images/tourbillon.jpg", hp:1800, torque:2300, weight:1995, topSpeed:445, zero100:2, zero200:4.8, quarterMile:8.8, drivetrain:"AWD", price:6800000 },
+{ name:"Ferrari F80", image:"images/f80.jpg", hp:1184, torque:850, weight:1525, topSpeed:350, zero100:2.15, zero200:5.75, quarterMile:8.8, drivetrain:"AWD", price:7000000 },
+{ name:"McLaren P1 GTR", image:"images/p1gtr.jpg", hp:986, torque:900, weight:1440, topSpeed:350, zero100:2.4, zero200:8.3, quarterMile:10.65, drivetrain:"RWD", price:6750000 },
+{ name:"Aston Valhalla", image:"images/valhalla.jpg", hp:1064, torque:1100, weight:1550, topSpeed:350, zero100:2.5, zero200:6.7, quarterMile:9, drivetrain:"AWD", price:2500000 },
+{ name:"Red Bull RB17", image:"images/rb17.jpg", hp:1200, torque:1100, weight:889, topSpeed:349, zero100:2.1, zero200:4.4, quarterMile:8.6, drivetrain:"RWD", price:8900000 }
+];
+
+const IMAGE_FOLDER = "images";
+function resolveCarImagePath(raw) {
+    const v = String(raw || "").trim();
+    if (!v) return "";
+    if (/^(https?:|data:|blob:)/i.test(v)) return v;
+    if (v.startsWith(IMAGE_FOLDER + "/") || v.startsWith("Images/") || v.startsWith("./")) return v;
+    return IMAGE_FOLDER + "/" + v;
+}
+cars.forEach(c => c.image = resolveCarImagePath(c.image));
+
+let selectedIndices = [];
+let tournamentMatches = [];
+let tournamentSize = 16;
+let isTournamentMode = false;
+let raceInterval;
+
+/* ===== LOGIN ===== */
+function verifyLogin() {
+    const input = document.getElementById("loginPasswordInput");
+    const err = document.getElementById("loginError");
+    if (input.value === LOGIN_PASSWORD) {
+        document.getElementById("loginModal").style.display = "none";
+        document.getElementById("menu").style.display = "flex";
+        err.innerText = "";
+        loadSavedTheme();
+        showRandom();
+    } else {
+        err.innerText = "Incorrect password. Please try again.";
+        input.value = "";
+        input.focus();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("loginBtn").addEventListener("click", verifyLogin);
+    document.getElementById("loginPasswordInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); verifyLogin(); }
+    });
+    ["colBg","colText","colAcc"].forEach(id => {
+        document.getElementById(id).addEventListener("input", applyCustomTheme);
+    });
+});
+
+/* ===== THEME ===== */
+function changeTheme(t) {
+    localStorage.setItem(SAVED_THEME_KEY, t);
+    const pickers = document.getElementById("customPickers");
+    if (t === "custom") {
+        pickers.classList.add("show");
+        applyCustomTheme();
+    } else {
+        pickers.classList.remove("show");
+        document.body.className = t;
+        document.body.style.cssText = "";
+    }
+}
+
+function applyCustomTheme() {
+    const bg  = document.getElementById("colBg").value;
+    const txt = document.getElementById("colText").value;
+    const acc = document.getElementById("colAcc").value;
+    const cardBg = shade(bg, 0.08);
+    const secondary = complement(acc);
+    document.body.className = "custom";
+    document.body.style.setProperty("--bg-color", bg);
+    document.body.style.setProperty("--card-bg", cardBg);
+    document.body.style.setProperty("--primary", acc);
+    document.body.style.setProperty("--secondary", secondary);
+    document.body.style.setProperty("--text-color", txt);
+    document.body.style.background = bg;
+    document.body.style.color = txt;
+    localStorage.setItem(CUSTOM_THEME_KEY, JSON.stringify({bg, txt, acc}));
+}
+
+function shade(hex, pct) {
+    const {r,g,b} = hexToRgb(hex);
+    const factor = r + g + b < 382 ? 1 + pct : 1 - pct;
+    const c = v => Math.max(0, Math.min(255, Math.round(v * factor)));
+    return rgbToHex(c(r), c(g), c(b));
+}
+function complement(hex) {
+    const {r,g,b} = hexToRgb(hex);
+    const [h,s,l] = rgbToHsl(r,g,b);
+    const [r2,g2,b2] = hslToRgb((h + 150) % 360, Math.max(s, 0.7), Math.min(Math.max(l, 0.45), 0.65));
+    return rgbToHex(r2,g2,b2);
+}
+function hexToRgb(h) {
+    h = h.replace("#","");
+    return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) };
+}
+function rgbToHex(r,g,b){ return "#" + [r,g,b].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function rgbToHsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+    let h,s,l=(mx+mn)/2;
+    if(mx===mn){h=s=0;}
+    else{
+        const d=mx-mn;
+        s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+        switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}
+        h*=60;
+    }
+    return [h,s,l];
+}
+function hslToRgb(h,s,l){
+    h/=360;
+    let r,g,b;
+    if(s===0){r=g=b=l;}
+    else{
+        const q=l<0.5?l*(1+s):l+s-l*s;
+        const p=2*l-q;
+        const hk=t=>{
+            if(t<0)t+=1;if(t>1)t-=1;
+            if(t<1/6)return p+(q-p)*6*t;
+            if(t<1/2)return q;
+            if(t<2/3)return p+(q-p)*(2/3-t)*6;
+            return p;
+        };
+        r=hk(h+1/3);g=hk(h);b=hk(h-1/3);
+    }
+    return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];
+}
+
+function loadSavedTheme() {
+    const saved = localStorage.getItem(SAVED_THEME_KEY) || "dark";
+    const sel = document.getElementById("themeSelect");
+    sel.value = saved;
+    if (saved === "custom") {
+        const cfg = JSON.parse(localStorage.getItem(CUSTOM_THEME_KEY) || "null");
+        if (cfg) {
+            document.getElementById("colBg").value = cfg.bg;
+            document.getElementById("colText").value = cfg.txt;
+            document.getElementById("colAcc").value = cfg.acc;
+        }
+    }
+    changeTheme(saved);
+}
+
+/* ===== RANDOM CAR ===== */
+function showRandom() {
+    isTournamentMode = false;
+    clearInterval(raceInterval);
+    const c = cars[Math.floor(Math.random() * cars.length)];
+    document.getElementById("content").innerHTML = `
+        <div class="random-mode">
+            <h2><i class="fa-solid fa-dice"></i>Random Pick</h2>
+            <div class="card">
+                <h2>${c.name}</h2>
+                <img src="${c.image}" onerror="this.style.display='none'">
+                <p><i class="fa-solid fa-bolt"></i><strong>HP:</strong> ${c.hp}</p>
+                <p><i class="fa-solid fa-gears"></i><strong>Torque:</strong> ${c.torque} Nm</p>
+                <p><i class="fa-solid fa-weight-hanging"></i><strong>Weight:</strong> ${c.weight} kg</p>
+                <p><i class="fa-solid fa-gauge-high"></i><strong>Top Speed:</strong> ${c.topSpeed} km/h</p>
+                <p><i class="fa-solid fa-stopwatch"></i><strong>0-100:</strong> ${c.zero100}s</p>
+                <p><i class="fa-solid fa-stopwatch"></i><strong>0-200:</strong> ${c.zero200}s</p>
+                <p><i class="fa-solid fa-flag-checkered"></i><strong>¼ Mile:</strong> ${c.quarterMile}s</p>
+                <p><i class="fa-solid fa-car"></i><strong>Drivetrain:</strong> ${c.drivetrain}</p>
+                <p><i class="fa-solid fa-dollar-sign"></i><strong>Price:</strong> $${c.price.toLocaleString()}</p>
+            </div>
+            <div><button onclick="showRandom()" style="margin-top:14px; padding:12px 24px; background:var(--secondary); color:#000; border:none; border-radius:8px; cursor:pointer; font-weight:bold;"><i class="fa-solid fa-rotate"></i> Roll Again</button></div>
+        </div>`;
+}
+
+/* ===== COMPARE ===== */
+function showCompare() {
+    isTournamentMode = false;
+    clearInterval(raceInterval);
+    let options = cars.map((c,i) => `<option value="${i}">${c.name}</option>`).join("");
+    document.getElementById("content").innerHTML = `
+        <div class="compare-mode">
+            <h2><i class="fa-solid fa-scale-balanced"></i>Compare</h2>
+            <div style="margin-bottom:20px;">
+                <select id="comp1" style="font-size:16px; padding:8px;">${options}</select>
+                <select id="comp2" style="font-size:16px; padding:8px;">${options}</select>
+                <button onclick="runCompare()" style="background:var(--secondary); color:#000; border:none; padding:10px 18px; border-radius:6px; cursor:pointer; font-weight:bold;">Compare Stats</button>
+            </div>
+            <div id="compareResult"></div>
+        </div>`;
+    document.getElementById("comp2").selectedIndex = 1;
+}
+
+function runCompare() {
+    const c1 = cars[document.getElementById("comp1").value];
+    const c2 = cars[document.getElementById("comp2").value];
+    let s1 = 0, s2 = 0;
+    const judge = (a,b,lowerWins=false) => {
+        if (a === b) return ["",""];
+        const w1 = lowerWins ? a < b : a > b;
+        if (w1) { s1++; return ["stat-winner",""]; }
+        s2++; return ["","stat-winner"];
+    };
+    const hp=judge(c1.hp,c2.hp), tq=judge(c1.torque,c2.torque), wt=judge(c1.weight,c2.weight,true),
+          ts=judge(c1.topSpeed,c2.topSpeed), z1=judge(c1.zero100,c2.zero100,true),
+          z2=judge(c1.zero200,c2.zero200,true), qm=judge(c1.quarterMile,c2.quarterMile,true),
+          pr=judge(c1.price,c2.price,true);
+    const buildCard = (c, idx) => `
+        <div class="card">
+            <h2>${c.name}</h2><img src="${c.image}" onerror="this.style.display='none'">
+            <p class="${hp[idx]}"><i class="fa-solid fa-bolt"></i><strong>HP:</strong> ${c.hp}</p>
+            <p class="${tq[idx]}"><i class="fa-solid fa-gears"></i><strong>Torque:</strong> ${c.torque} Nm</p>
+            <p class="${wt[idx]}"><i class="fa-solid fa-weight-hanging"></i><strong>Weight:</strong> ${c.weight} kg</p>
+            <p class="${ts[idx]}"><i class="fa-solid fa-gauge-high"></i><strong>Top Speed:</strong> ${c.topSpeed} km/h</p>
+            <p class="${z1[idx]}"><i class="fa-solid fa-stopwatch"></i><strong>0-100:</strong> ${c.zero100}s</p>
+            <p class="${z2[idx]}"><i class="fa-solid fa-stopwatch"></i><strong>0-200:</strong> ${c.zero200}s</p>
+            <p class="${qm[idx]}"><i class="fa-solid fa-flag-checkered"></i><strong>¼ Mile:</strong> ${c.quarterMile}s</p>
+            <p><i class="fa-solid fa-car"></i><strong>Drivetrain:</strong> ${c.drivetrain}</p>
+            <p class="${pr[idx]}"><i class="fa-solid fa-dollar-sign"></i><strong>Price:</strong> $${c.price.toLocaleString()}</p>
+        </div>`;
+    document.getElementById("compareResult").innerHTML = `
+        <h2 style="color:gold;">Score: ${s1} - ${s2}</h2>
+        ${buildCard(c1,0)} ${buildCard(c2,1)}`;
+}
+
+/* ===== QUICK RACE ===== */
+function showQuickRace() {
+    isTournamentMode = false;
+    clearInterval(raceInterval);
+    const options = cars.map((c,i)=>`<option value="${i}">${c.name}</option>`).join("");
+    document.getElementById("content").innerHTML = `
+        <h2><i class="fa-solid fa-flag-checkered"></i>Quick Race</h2>
+        <div style="margin-bottom:20px;">
+            <select id="quick1" onchange="updateQuickImages()" style="font-size:16px; padding:8px;">${options}</select>
+            <select id="quick2" onchange="updateQuickImages()" style="font-size:16px; padding:8px;">${options}</select>
+            <button id="raceBtn" onclick="prepareRace()" style="background:var(--secondary); color:#000; border:none; padding:10px 18px; border-radius:6px; cursor:pointer; font-weight:bold;">Start Engine</button>
+        </div>
+        <div id="lightContainer">
+            <div id="l1" class="light red"></div>
+            <div id="l2" class="light red"></div>
+            <div id="l3" class="light green"></div>
+        </div>
+        <div id="dragStrip">
+            <div id="finishLine"></div>
+            <img id="car1" class="car" src="${cars[0].image}" onerror="this.style.visibility='hidden'">
+            <img id="car2" class="car" src="${cars[1].image}" onerror="this.style.visibility='hidden'">
+        </div>
+        <div id="winner-display"></div>`;
+    document.getElementById("quick2").selectedIndex = 1;
+    updateQuickImages();
+}
+
+function updateQuickImages() {
+    const i1 = document.getElementById("quick1").value;
+    const i2 = document.getElementById("quick2").value;
+    document.getElementById("car1").src = cars[i1].image;
+    document.getElementById("car2").src = cars[i2].image;
+    document.getElementById("winner-display").innerText = "";
+    document.getElementById("car1").style.left = "0px";
+    document.getElementById("car2").style.left = "0px";
+}
+
+function prepareRace() {
+    const btn = document.getElementById("raceBtn");
+    btn.disabled = true;
+    const lights = ["l1","l2","l3"].map(id => document.getElementById(id));
+    lights.forEach(l => l.classList.remove("active"));
+    let step = 0;
+    const seq = setInterval(() => {
+        if (step < 2) { lights[step].classList.add("active"); step++; }
+        else if (step === 2) {
+            lights[0].classList.remove("active");
+            lights[1].classList.remove("active");
+            lights[2].classList.add("active");
+            step++;
+        } else { clearInterval(seq); runRace(); btn.disabled = false; }
+    }, 700);
+}
+
+function runRace() {
+    const i1 = document.getElementById("quick1").value;
+    const i2 = document.getElementById("quick2").value;
+    const c1 = cars[i1], c2 = cars[i2];
+    const strip = document.getElementById("dragStrip");
+    const car1El = document.getElementById("car1");
+    const car2El = document.getElementById("car2");
+    const maxLeft = strip.clientWidth - 120;
+    let p1 = 0, p2 = 0;
+    const s1 = (c1.hp / c1.weight) * (0.9 + Math.random()*0.2);
+    const s2 = (c2.hp / c2.weight) * (0.9 + Math.random()*0.2);
+    document.getElementById("winner-display").innerText = "";
+    clearInterval(raceInterval);
+    raceInterval = setInterval(() => {
+        p1 += s1 * 4; p2 += s2 * 4;
+        car1El.style.left = Math.min(p1, maxLeft) + "px";
+        car2El.style.left = Math.min(p2, maxLeft) + "px";
+        if (p1 >= maxLeft || p2 >= maxLeft) {
+            clearInterval(raceInterval);
+            const winner = p1 >= p2 ? c1.name : c2.name;
+            document.getElementById("winner-display").innerText = "🏁 " + winner + " wins!";
+        }
+    }, 30);
+}
+
+/* ===== TOURNAMENT ===== */
+function startNewTournamentFlow() {
+    isTournamentMode = true;
+    clearInterval(raceInterval);
+    document.getElementById("content").innerHTML = `
+        <h2><i class="fa-solid fa-trophy"></i>New Tournament</h2>
+        <p>Choose tournament size:</p>
+        <div>
+            ${[4,8,16,32].map(n => `<button class="size-btn" onclick="pickTournamentSize(${n})">${n}</button>`).join("")}
+        </div>`;
+}
+
+function pickTournamentSize(n) {
+    tournamentSize = Math.min(n, cars.length);
+    selectedIndices = [];
+    renderCarSelection();
+}
+
+function renderCarSelection() {
+    const grid = cars.map((c,i) => `
+        <div class="selectable-card ${selectedIndices.includes(i)?'selected':''}" onclick="toggleCarSelection(${i})">
+            <img src="${c.image}" onerror="this.style.display='none'">
+            <div>${c.name}</div>
+        </div>`).join("");
+    document.getElementById("content").innerHTML = `
+        <h2><i class="fa-solid fa-list-check"></i>Select ${tournamentSize} cars (${selectedIndices.length}/${tournamentSize})</h2>
+        <div style="margin:10px 0;">
+            <button onclick="autoFillSelection()" style="padding:10px 18px; background:var(--primary); color:#000; border:none; border-radius:6px; cursor:pointer; font-weight:bold;"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-fill random</button>
+            <button onclick="confirmSelection()" ${selectedIndices.length===tournamentSize?'':'disabled'} style="padding:10px 18px; background:var(--secondary); color:#000; border:none; border-radius:6px; cursor:pointer; font-weight:bold; opacity:${selectedIndices.length===tournamentSize?1:0.5};"><i class="fa-solid fa-play"></i> Start Tournament</button>
+        </div>
+        <div class="select-grid">${grid}</div>`;
+}
+
+function toggleCarSelection(i) {
+    const idx = selectedIndices.indexOf(i);
+    if (idx >= 0) selectedIndices.splice(idx, 1);
+    else if (selectedIndices.length < tournamentSize) selectedIndices.push(i);
+    renderCarSelection();
+}
+
+function autoFillSelection() {
+    const pool = cars.map((_,i)=>i).filter(i=>!selectedIndices.includes(i));
+    while (selectedIndices.length < tournamentSize && pool.length) {
+        const r = Math.floor(Math.random()*pool.length);
+        selectedIndices.push(pool.splice(r,1)[0]);
+    }
+    renderCarSelection();
+}
+
+function confirmSelection() {
+    const pool = [...selectedIndices];
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [pool[i],pool[j]] = [pool[j],pool[i]];
+    }
+    tournamentMatches = [];
+    const rounds = Math.log2(tournamentSize);
+    let roundSize = tournamentSize / 2;
+    let idCounter = 0;
+    let firstRound = [];
+    for (let i = 0; i < pool.length; i += 2) {
+        firstRound.push({ id: idCounter++, round: 0, car1: pool[i], car2: pool[i+1], winner: null });
+    }
+    tournamentMatches.push(firstRound);
+    for (let r = 1; r < rounds; r++) {
+        roundSize = roundSize / 2;
+        const round = [];
+        for (let i = 0; i < roundSize; i++) {
+            round.push({ id: idCounter++, round: r, car1: null, car2: null, winner: null });
+        }
+        tournamentMatches.push(round);
+    }
+    renderBracket();
+}
+
+function renderBracket() {
+    const total = tournamentMatches.length;
+    const labels = total === 1 ? ["Final"] :
+                   total === 2 ? ["Semi Finals","Final"] :
+                   total === 3 ? ["Quarter Finals","Semi Finals","Final"] :
+                   total === 4 ? ["Round 1","Quarter Finals","Semi Finals","Final"] :
+                                 ["Round 1","Round of 16","Quarter Finals","Semi Finals","Final"];
+    let html = '<h2><i class="fa-solid fa-trophy"></i>Tournament Bracket</h2><div class="bracket-container">';
+    tournamentMatches.forEach((round, rIdx) => {
+        html += `<div class="bracket-column"><h3>${labels[rIdx] || "Round "+(rIdx+1)}</h3>`;
+        round.forEach(m => {
+            const c1 = m.car1 !== null ? cars[m.car1].name : "TBD";
+            const c2 = m.car2 !== null ? cars[m.car2].name : "TBD";
+            const cls = m.winner !== null ? "matchup completed" : (m.car1!==null && m.car2!==null ? "matchup" : "matchup tbd");
+            const w1 = m.winner === m.car1 ? "won" : "";
+            const w2 = m.winner === m.car2 ? "won" : "";
+            html += `<div class="${cls}" onclick="resolveMatch(${rIdx}, ${m.id})">
+                <span class="${w1}">${c1}</span>
+                <span style="color:var(--primary); font-size:10px;">vs</span>
+                <span class="${w2}">${c2}</span>
+            </div>`;
+        });
+        html += "</div>";
+    });
+    html += "</div>";
+    const lastRound = tournamentMatches[tournamentMatches.length-1];
+    if (lastRound && lastRound[0].winner !== null) {
+        html += `<div id="winner-display"><i class="fa-solid fa-crown"></i> Champion: ${cars[lastRound[0].winner].name}</div>`;
+    }
+    document.getElementById("content").innerHTML = html;
+}
+
+function resolveMatch(roundIdx, matchId) {
+    const match = tournamentMatches[roundIdx].find(m => m.id === matchId);
+    if (!match || match.car1 === null || match.car2 === null || match.winner !== null) return;
+    const c1 = cars[match.car1], c2 = cars[match.car2];
+    const s1 = (c1.hp/c1.weight) * (0.85 + Math.random()*0.3);
+    const s2 = (c2.hp/c2.weight) * (0.85 + Math.random()*0.3);
+    match.winner = s1 >= s2 ? match.car1 : match.car2;
+    if (roundIdx + 1 < tournamentMatches.length) {
+        const nextRound = tournamentMatches[roundIdx+1];
+        const posInRound = tournamentMatches[roundIdx].indexOf(match);
+        const nextMatch = nextRound[Math.floor(posInRound/2)];
+        if (posInRound % 2 === 0) nextMatch.car1 = match.winner;
+        else nextMatch.car2 = match.winner;
+    }
+    renderBracket();
+}
+
+/* ===== QUESTIONS (WebLLM) ===== */
+let llmEngine = null;
+let llmLoading = false;
+let llmChatHistory = [];
+
+function showQuestions() {
+    isTournamentMode = false;
+    clearInterval(raceInterval);
+    document.getElementById("content").innerHTML = `
+        <div id="qaWrapper">
+            <h2><i class="fa-solid fa-circle-question"></i>Ask About the Cars</h2>
+            <div id="qaStatus">
+                <div id="qaStatusText">Initializing local AI model... (first time only, ~1-2GB download)</div>
+                <div class="bar"><div id="qaProgress"></div></div>
+                <div style="font-size:12px; color:#aaa; margin-top:6px;"><i class="fa-solid fa-circle-info"></i> Runs 100% offline in your browser after first load. No credits, no account.</div>
+            </div>
+            <div id="qaMessages"></div>
+            <form id="qaForm" onsubmit="event.preventDefault(); sendQuestion();">
+                <input id="qaInput" type="text" placeholder="Ask anything about the cars..." disabled>
+                <button id="qaSend" type="submit" disabled><i class="fa-solid fa-paper-plane"></i> Ask</button>
+            </form>
+        </div>`;
+    initLLM();
+}
+
+async function initLLM() {
+    if (llmEngine) {
+        document.getElementById("qaStatusText").innerText = "Model ready. Ask away!";
+        document.getElementById("qaProgress").style.width = "100%";
+        document.getElementById("qaInput").disabled = false;
+        document.getElementById("qaSend").disabled = false;
+        document.getElementById("qaInput").focus();
+        renderChatHistory();
+        return;
+    }
+    if (llmLoading) return;
+    llmLoading = true;
+    const statusText = document.getElementById("qaStatusText");
+    const progressEl = document.getElementById("qaProgress");
+
+    if (!navigator.gpu) {
+        statusText.innerHTML = '<span style="color:#ff5e5e;"><i class="fa-solid fa-triangle-exclamation"></i> WebGPU not supported in this browser. Please use Chrome or Edge (version 113+).</span>';
+        llmLoading = false;
+        return;
+    }
+
+    try {
+        const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
+        const modelId = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
+        llmEngine = await CreateMLCEngine(modelId, {
+            initProgressCallback: (report) => {
+                statusText.innerText = report.text || "Loading model...";
+                const pct = Math.round((report.progress || 0) * 100);
+                progressEl.style.width = pct + "%";
+            }
+        });
+        statusText.innerHTML = '<span style="color:var(--secondary);"><i class="fa-solid fa-check"></i> Model ready. Ask away!</span>';
+        progressEl.style.width = "100%";
+        document.getElementById("qaInput").disabled = false;
+        document.getElementById("qaSend").disabled = false;
+        document.getElementById("qaInput").focus();
+    } catch (err) {
+        statusText.innerHTML = '<span style="color:#ff5e5e;"><i class="fa-solid fa-triangle-exclamation"></i> Failed to load model: ' + (err.message || err) + '</span>';
+    } finally {
+        llmLoading = false;
+    }
+}
+
+function buildSystemPrompt() {
+    const carData = cars.map(c =>
+        `- ${c.name}: ${c.hp}hp, ${c.torque}Nm torque, ${c.weight}kg, top ${c.topSpeed}km/h, 0-100 ${c.zero100}s, 0-200 ${c.zero200}s, 1/4mi ${c.quarterMile}s, ${c.drivetrain}, $${c.price.toLocaleString()}`
+    ).join("\n");
+    return `You are an expert car encyclopedia assistant for the Speed Demons app. Answer questions about the following cars in detail, using the provided stats and your general automotive knowledge. Be specific, accurate, and concise.
+
+CARS IN DATABASE:
+${carData}
+
+When comparing or recommending, reference specific numbers. If asked about something not in the list, say so but offer related info you know.`;
+}
+
+async function sendQuestion() {
+    const input = document.getElementById("qaInput");
+    const sendBtn = document.getElementById("qaSend");
+    const q = input.value.trim();
+    if (!q || !llmEngine) return;
+
+    llmChatHistory.push({ role: "user", content: q });
+    input.value = "";
+    input.disabled = true;
+    sendBtn.disabled = true;
+    renderChatHistory();
+    llmChatHistory.push({ role: "assistant", content: "" });
+    renderChatHistory();
+
+    const messages = [
+        { role: "system", content: buildSystemPrompt() },
+        ...llmChatHistory.slice(0, -1).filter(m => m.content)
+    ];
+
+    try {
+        const reply = await llmEngine.chat.completions.create({
+            messages,
+            temperature: 0.7,
+            stream: true
+        });
+        let acc = "";
+        for await (const chunk of reply) {
+            const delta = chunk.choices[0]?.delta?.content || "";
+            acc += delta;
+            llmChatHistory[llmChatHistory.length - 1].content = acc;
+            renderChatHistory();
+        }
+    } catch (err) {
+        llmChatHistory[llmChatHistory.length - 1].content = "⚠️ Error: " + (err.message || err);
+        renderChatHistory();
+    } finally {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+    }
+}
+
+function renderChatHistory() {
+    const box = document.getElementById("qaMessages");
+    if (!box) return;
+    box.innerHTML = llmChatHistory.map(m => `
+        <div class="qaMsg ${m.role === 'user' ? 'user' : 'bot'}">
+            <div class="role">${m.role === 'user' ? 'You' : 'Speed Demons AI'}</div>
+            <div>${escapeHtml(m.content) || '<em style="opacity:0.6;">thinking...</em>'}</div>
+        </div>`).join("");
+    box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+}
+</script>
+</body>
+</html>
