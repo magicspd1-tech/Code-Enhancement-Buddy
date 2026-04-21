@@ -25,7 +25,7 @@ export function CarCard({ car, className = "", animate = false }: CarCardProps) 
             <Badge variant="secondary" className="font-tech text-xs bg-primary/20 text-primary border-primary/50">
               {car.drivetrain}
             </Badge>
-            <span className="text-muted-foreground font-tech text-sm">${car.price.toLocaleString()}</span>
+            <span className="text-muted-foreground font-tech text-sm">A${car.price.toLocaleString()}</span>
           </div>
         </div>
       </div>

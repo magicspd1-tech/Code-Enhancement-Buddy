@@ -66,7 +66,7 @@ export default function Compare() {
             <CompareRow label="0-200 km/h (s)" v1={car1.zero200} v2={car2.zero200} higherIsBetter={false} />
             <CompareRow label="1/4 Mile (s)" v1={car1.quarterMile} v2={car2.quarterMile} higherIsBetter={false} />
             <CompareRow label="Weight (kg)" v1={car1.weight} v2={car2.weight} higherIsBetter={false} />
-            <CompareRow label="Price (USD)" v1={car1.price} v2={car2.price} higherIsBetter={false} formatter={(v) => `$${v.toLocaleString()}`} />
+            <CompareRow label="Price (AUD)" v1={car1.price} v2={car2.price} higherIsBetter={false} formatter={(v) => `A$${v.toLocaleString()}`} />
           </div>
         </div>
       </div>
