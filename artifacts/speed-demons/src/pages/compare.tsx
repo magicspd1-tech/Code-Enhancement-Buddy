@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { cars, type Car } from "@/data/cars";
+import { getCarImage } from "@/data/carImages";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Gauge } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -74,11 +75,30 @@ export default function Compare() {
 }
 
 function CarHeader({ car }: { car: Car }) {
+  const image = getCarImage(car.slug);
   return (
-    <div className="p-6 rounded-xl border border-border bg-card flex flex-col items-center justify-center text-center min-h-[120px] relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
-      <h2 className="text-2xl font-bold uppercase">{car.name}</h2>
-      <span className="text-muted-foreground font-tech text-sm mt-2">{car.drivetrain}</span>
+    <div className="rounded-xl border border-border bg-card relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50 z-10" />
+      {image ? (
+        <div className="relative aspect-[16/9] w-full">
+          <img
+            src={image}
+            alt={car.name}
+            className="absolute inset-0 w-full h-full object-cover"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-4 text-center">
+            <h2 className="text-2xl font-bold uppercase text-white drop-shadow-lg">{car.name}</h2>
+            <span className="text-white/70 font-tech text-sm">{car.drivetrain}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="p-6 flex flex-col items-center justify-center text-center min-h-[160px]">
+          <h2 className="text-2xl font-bold uppercase">{car.name}</h2>
+          <span className="text-muted-foreground font-tech text-sm mt-2">{car.drivetrain}</span>
+        </div>
+      )}
     </div>
   );
 }

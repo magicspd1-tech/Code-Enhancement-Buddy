@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "wouter";
 import { cars, type Car } from "@/data/cars";
+import { getCarImage } from "@/data/carImages";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Flag } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -154,21 +155,34 @@ export default function Race() {
 }
 
 function RaceCar({ car, isRacing, raceFinished, duration, color }: any) {
+  const image = getCarImage(car.slug);
+  const glow = color === "primary"
+    ? "shadow-[0_0_20px_rgba(190,242,100,0.7)] border-primary"
+    : "shadow-[0_0_20px_rgba(20,184,166,0.7)] border-accent";
+  const trailColor = color === "primary" ? "bg-primary" : "bg-accent";
+
   return (
-    <div 
+    <div
       className="relative z-10 flex items-center gap-2 transition-all ease-linear"
       style={{
         transform: `translateX(${isRacing || raceFinished ? 'calc(100vw - 12rem - 2rem)' : '0'})`,
         transitionDuration: isRacing || raceFinished ? `${duration}s` : '0s',
       }}
     >
-      <div className={`w-16 h-10 rounded-r-full rounded-l-md bg-${color} flex items-center justify-center shadow-[0_0_15px_var(--color-${color})] border-2 border-white/20`}>
-        <span className="font-black text-black text-xl italic">{car.name.charAt(0)}</span>
+      <div className={`w-24 h-14 md:w-28 md:h-16 rounded-md overflow-hidden border-2 ${glow} bg-black/60 relative`}>
+        {image ? (
+          <img src={image} alt={car.name} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <span className="font-black text-white text-2xl italic">{car.name.charAt(0)}</span>
+          </div>
+        )}
       </div>
       {isRacing && (
-        <div className="absolute -left-12 flex gap-1">
-           <div className={`w-4 h-1 bg-${color} animate-pulse blur-sm`} />
-           <div className={`w-8 h-1 bg-${color} animate-pulse blur-md`} />
+        <div className="absolute -left-14 flex gap-1 items-center">
+           <div className={`w-4 h-1 ${trailColor} animate-pulse blur-sm`} />
+           <div className={`w-8 h-1 ${trailColor} animate-pulse blur-md`} />
+           <div className={`w-12 h-2 ${trailColor} animate-pulse blur-md opacity-60`} />
         </div>
       )}
     </div>
